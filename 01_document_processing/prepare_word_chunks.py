@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "processed_documents"
 INPUT = BASE / "cleaned_documents"
 OUTPUT = BASE / "word_chunks.json"
-MODEL = ROOT / "models" / "bge-base-en-v1.5"
+MODEL = Path('F:\\RAG POC\\models') / "bge-base-en-v1.5"
 
 MAX_TOKENS = 350
 OVERLAP = 50
@@ -232,64 +232,21 @@ def process_document(doc):
                     table_number=table_no
                 )
 
-
             else:
 
-                def aligned_cells(record):
-                    cells = record.get("cells", [])
-                    if not isinstance(cells, list):
-                        return None
-                    if not all(isinstance(c, str) for c in cells):
-                        return None
-                    if record.get("grid_cols_before", 0) != 0:
-                        return None
-                    if record.get("grid_cols_after", 0) != 0:
-                        return None
-                    return [" ".join(c.split()) for c in cells]
+                for index, row in enumerate(formatted, 1):
 
-                headers = aligned_cells(rows[0])
-
-                valid_headers = bool(
-                    headers and all(headers)
-                    and len(set(h.casefold() for h in headers)) == len(headers)
-                )
-
-                for index, record in enumerate(rows, 1):
-
-                    values = aligned_cells(record)
-
-                    complete = bool(
-                        valid_headers and values
-                        and len(values) == len(headers)
-                        and any(values)
-                        and index > 1
+                    row_text = (
+                        f"Table {table_no}, Row {index}\n{row}"
                     )
 
-                    row_text = f"Table {table_no}, Row {index}\n"
+                    for part in split_text(row_text, make_prefix()):
 
-                    if complete:
-                        row_text += "\n".join(
-                            f"{h}: {v or '[blank]'}"
-                            for h, v in zip(headers, values)
-                        )
-                    else:
-                        row_text += (
-                            "First row: " + formatted[0]
-                            + "\nRow values: " + formatted[index - 1]
-                        )
-
-                    fits = token_count(make_prefix() + row_text) <= MAX_TOKENS
-
-                    parts = [row_text] if fits else split_text(
-                        row_text, make_prefix()
-                    )
-
-                    for part in parts:
                         save(
                             part,
                             [block],
                             "table",
-                            validation=not (complete and fits),
+                            validation=True,
                             table_number=table_no,
                             row_number=index
                         )

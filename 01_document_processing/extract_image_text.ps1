@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 
@@ -28,7 +28,7 @@ function Await-Operation($operation, $resultType) {
     $task.Wait()
     return $task.Result
 }
-$root = "F:\RAG POC"
+$root = Split-Path -Parent $PSScriptRoot
 
 $imageRoot = Join-Path $root "processed_documents\word_images"
 $outputRoot = Join-Path $root "processed_documents\image_ocr"

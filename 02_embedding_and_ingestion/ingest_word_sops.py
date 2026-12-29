@@ -14,7 +14,7 @@ from sentence_transformers import SentenceTransformer
 
 ROOT = Path(__file__).resolve().parents[1]
 
-MODEL = ROOT / "models" / "bge-base-en-v1.5"
+MODEL = Path('F:\\RAG POC\\models') / "bge-base-en-v1.5"
 INPUT = ROOT / "processed_documents" / "word_chunks.json"
 DB_PATH = ROOT / "vector_store"
 
